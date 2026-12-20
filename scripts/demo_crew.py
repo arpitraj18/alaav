@@ -79,6 +79,7 @@ class Volunteer(threading.Thread):
         self.rng = random.Random(name)
         self.token = ""
         self.will_vanish = False
+        self.answer_within = (4.0, 14.0)  # seconds before tapping accept
         self.passed_on: set[tuple[str, int]] = set()
         self.answer_at: dict[tuple[str, int], float] = {}
         self.arrived_at: float | None = None
@@ -134,7 +135,7 @@ class Volunteer(threading.Thread):
                     self.passed_on.add(this)
                     self.say("does not notice an offer")
                 else:
-                    self.answer_at[this] = time.time() + self.rng.uniform(4, 14)
+                    self.answer_at[this] = time.time() + self.rng.uniform(*self.answer_within)
                 continue
             if time.time() < self.answer_at[this]:
                 continue
@@ -195,7 +196,10 @@ def main() -> None:
     parser.add_argument(
         "--vanish-one",
         action="store_true",
-        help="the first volunteer goes silent after accepting, to show a case being re-dispatched",
+        help=(
+            "the first volunteer waits exactly at the centre, answers within two seconds, and goes"
+            " silent after accepting: report a case at the centre to show it being re-dispatched"
+        ),
     )
     options = parser.parse_args()
 
@@ -215,8 +219,16 @@ def main() -> None:
         )
         crew.append(Volunteer(api, name, options.lat + north, options.lon + east, options))
     if options.vanish_one and crew:
-        crew[0].will_vanish = True
-        crew[0].options = argparse.Namespace(**{**vars(options), "ignore_rate": 0.0})
+        # Made predictable for a demo: the case reported at the centre goes to this
+        # volunteer first (nearest, never misses an offer, answers fastest).
+        silent = crew[0]
+        silent.lat, silent.lon = options.lat, options.lon
+        silent.will_vanish = True
+        silent.answer_within = (1.0, 2.0)
+        silent.options = argparse.Namespace(**{**vars(options), "ignore_rate": 0.0})
+        silent.say(
+            f"waits at {options.lat:.5f}, {options.lon:.5f} and will go silent after accepting"
+        )
 
     for volunteer in crew:
         volunteer.start()

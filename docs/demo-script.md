@@ -35,9 +35,13 @@ them together; do not try to do it in one take.
    say on camera that they were sped up. They travel in a straight line,
    since they are simulated; a real volunteer's phone sends where they are.
 
-   `--vanish-one` makes the first simulated volunteer (Asha) accept a case and
-   then go silent. That is how you show a case being taken back and
-   re-dispatched.
+   `--vanish-one` puts the first simulated volunteer (Asha) exactly at
+   `--lat`/`--lon`, has her answer offers within two seconds, and makes her go
+   silent after accepting. Report a case at that spot and she takes it, then
+   about 45 seconds later Alaav reopens it and another volunteer takes over.
+   That is how you show a case being taken back and re-dispatched. Pick a
+   spot at least 300 m from any case already open, or the report is merged
+   into that case.
 
 4. **Have two AWS console tabs ready:** Step Functions (the `CaseWorkflow`
    state machine, Executions tab) and DynamoDB (the table, Explore items).
