@@ -1,0 +1,1411 @@
+/*
+  Alaav's look, in one file.
+
+  The idea: a case is cold until someone reaches it, then warm. Cold blue
+  means nobody has it yet. Warm amber means help is coming or has come, and
+  is also the colour of the one button that matters on each screen. Nothing
+  else is coloured.
+
+  The page is the blue-grey of a foggy night, because the app is used
+  outdoors after dark and a white screen would glare.
+
+  Sections, in order: tokens, base, controls, screens, map and pins,
+  the case rail, volunteer, coordinator board, proof.
+*/
+
+/* ---------- Tokens ---------- */
+
+:root {
+  --night: #1b2733; /* the page */
+  --night-raised: #243342; /* inputs, selected rows */
+  --line: #3b4e5f; /* hairlines and quiet borders */
+  --fog: #e9eef1; /* text */
+  --fog-dim: #a8b8c3; /* secondary text */
+  --cold: #86d3ff; /* nobody has reached them yet */
+  --warm: #ffb65c; /* help is coming or has come; the main action */
+  --ember: #ff7a5c; /* urgent, and problems */
+
+  --font: "Mukta", system-ui, sans-serif;
+  /* For the name and screen titles: lettering in the manner of painted signboards. */
+  --font-sign: "Yatra One", "Mukta", system-ui, sans-serif;
+
+  --step--1: 0.9rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.65rem;
+  --step-3: 2.1rem;
+
+  --tap: 3.25rem; /* the least height of anything you press, sized for cold hands */
+  --radius: 6px;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--night);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--fog);
+  font: 400 var(--step-0) / 1.5 var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font: 400 var(--step-3) / 1.2 var(--font-sign);
+  text-wrap: balance;
+}
+
+h2 {
+  font: 700 var(--step-1) / 1.3 var(--font);
+}
+
+h3 {
+  font: 700 var(--step-0) / 1.3 var(--font);
+  margin-top: 1.75rem;
+  margin-bottom: 0.4rem;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cold);
+  outline-offset: 2px;
+}
+
+time,
+output,
+.tally dd,
+.points span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.quiet,
+.hint {
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+.hint.is-problem {
+  color: var(--ember);
+}
+
+/* ---------- Controls ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--fog-dim);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fog);
+  font: 600 var(--step-0) / 1.2 var(--font);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button {
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.button:hover {
+  border-color: var(--fog);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button.is-primary {
+  border-color: var(--warm);
+  background: var(--warm);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.button.is-primary:hover {
+  background: #ffc57d;
+}
+
+.button.is-big {
+  width: 100%;
+  min-height: 3.75rem;
+  font-size: var(--step-1);
+}
+
+.button.is-quiet {
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-color: var(--line);
+  font-size: var(--step--1);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 0.75rem;
+}
+
+.form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field > span {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.8rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--night-raised);
+  color: var(--fog);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field small {
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+::placeholder {
+  color: var(--fog-dim);
+  opacity: 0.7;
+}
+
+/* A yes/no or pick-one row. Rows are separated by hairlines, not boxed. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: var(--tap);
+  padding: 0.6rem 0.15rem;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.check:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+.check input {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  accent-color: var(--warm);
+}
+
+.check small {
+  display: block;
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.stepper-label {
+  font-weight: 600;
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+}
+
+.stepper-controls button {
+  width: var(--tap);
+  height: var(--tap);
+  border: 1.5px solid var(--fog-dim);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fog);
+  font: 600 var(--step-2) / 1 var(--font);
+  cursor: pointer;
+}
+
+.stepper-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper-controls output {
+  width: 3.25rem;
+  text-align: center;
+  font: 700 var(--step-2) / 1 var(--font);
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--ember);
+  background: rgb(255 122 92 / 0.13);
+}
+
+.notice.is-info {
+  border-left-color: var(--cold);
+  background: rgb(134 211 255 / 0.1);
+}
+
+.notice a {
+  font-weight: 700;
+}
+
+details > summary {
+  cursor: pointer;
+}
+
+/* ---------- Screens ---------- */
+
+/*
+  Every screen is built for a phone first: one column, thumb-sized controls.
+  From 60rem up (a laptop), screens marked "is-wide" spread out, and anything
+  in a "split" puts its map beside its controls.
+*/
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  max-width: 33rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1.5rem;
+}
+
+.screen.is-wide {
+  max-width: 76rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.screen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+.wordmark {
+  color: var(--warm);
+  font: 400 1.7rem / 1.3 var(--font-sign);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: clamp(0.9rem, 2.5vw, 1.75rem);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.site-nav a {
+  padding: 0.5rem 0;
+  color: var(--fog-dim);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--fog);
+}
+
+/* On a phone there is room for the two things most people came to do. */
+.site-nav a:nth-child(n + 3) {
+  display: none;
+}
+
+.screen main {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.small-print {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 3rem;
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+/* The button that sends a form stays within reach of the thumb. */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--night);
+}
+
+.form.is-narrow {
+  width: 100%;
+  max-width: 31rem;
+  margin-inline: auto;
+}
+
+/* A map beside its controls on a laptop; stacked on a phone. */
+.split {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.split-map,
+.split-side {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.urgent-line {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.urgent-line a {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .site-nav a:nth-child(n + 3) {
+    display: inline;
+  }
+}
+
+@media (min-width: 60rem) {
+  :root {
+    --step-3: 2.6rem;
+  }
+
+  .screen.is-wide {
+    padding-top: 1.25rem;
+  }
+
+  .screen.is-wide .screen-top {
+    padding-bottom: 2rem;
+  }
+
+  .screen.is-wide .small-print {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 4rem;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .split-map {
+    position: sticky;
+    top: 1.25rem;
+  }
+
+  .split-map .map {
+    height: min(62vh, 38rem);
+  }
+
+  .action-bar {
+    position: static;
+    padding-bottom: 0;
+  }
+}
+
+/* Home */
+
+.hero {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 4vh;
+  padding-bottom: 2.5rem;
+}
+
+.hero-words {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.home-name {
+  color: var(--warm);
+  font: 400 clamp(5.5rem, 26vw, 11rem) / 1.12 var(--font-sign);
+}
+
+.home-question {
+  font: 400 clamp(1.65rem, 3.2vw, 2.4rem) / 1.35 var(--font-sign);
+}
+
+.home-pitch {
+  max-width: 30rem;
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.hero-actions {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+/* One line about right now. Warm when someone is out there, cold when nobody is. */
+.tonight {
+  max-width: 30rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--warm);
+  color: var(--fog-dim);
+}
+
+.tonight.is-empty {
+  border-left-color: var(--cold);
+}
+
+/* The example report beside the hero. Same parts as the real tracking page. */
+.example {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.example figcaption {
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+.example-headline {
+  min-height: 2.5em; /* two lines, so the panel does not jump between stages */
+  color: var(--warm);
+  font: 400 var(--step-2) / 1.25 var(--font-sign);
+}
+
+.example.is-cold .example-headline {
+  color: var(--cold);
+}
+
+.band {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+/* A real sequence, so it is numbered. The first numeral is cold, the rest warm. */
+.steps {
+  display: grid;
+  gap: 1.75rem;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  color: var(--fog-dim);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  color: var(--warm);
+  font: 400 var(--step-3) / 1 var(--font-sign);
+}
+
+.steps li:first-child::before {
+  color: var(--cold);
+}
+
+.steps strong {
+  color: var(--fog);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+
+.doors {
+  display: grid;
+  gap: 2rem;
+}
+
+/* Three ways in. Each is one link; the bar on top warms when you point at it. */
+.door {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding-top: 1rem;
+  border-top: 3px solid var(--line);
+  color: var(--fog-dim);
+  text-decoration: none;
+}
+
+.door:hover,
+.door:focus-visible {
+  border-top-color: var(--warm);
+}
+
+.door h3 {
+  margin: 0;
+  color: var(--fog);
+  font-size: var(--step-1);
+}
+
+.door span {
+  color: var(--fog);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.band-pair > div {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.home-meaning {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--fog-dim);
+}
+
+@media (min-width: 40rem) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  .doors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 4rem;
+    align-items: center;
+    padding-top: 3vh;
+    padding-bottom: 4.5rem;
+  }
+
+  .example {
+    padding: 2rem;
+  }
+
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .doors {
+    gap: 3rem;
+  }
+
+  .band-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+  }
+}
+
+/* ---------- Map and pins ---------- */
+
+.map {
+  height: 16rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: #17212b;
+  isolation: isolate; /* keeps Leaflet's layers under our sticky bars */
+}
+
+/* OpenStreetMap's daytime tiles, turned to night. */
+.map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.45);
+}
+
+.map .leaflet-bar a {
+  border-color: var(--line);
+  background: var(--night-raised);
+  color: var(--fog);
+}
+
+.map .leaflet-control-attribution {
+  background: rgb(27 39 51 / 0.85);
+  color: var(--fog-dim);
+}
+
+.map .leaflet-control-attribution a {
+  color: var(--fog-dim);
+}
+
+.map-link {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+}
+
+.picker-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.6rem;
+}
+
+/*
+  Pins. Each is a 32px square holding a small mark, used on maps, in lists
+  and in the legend. Cases are round and go from cold to warm; people are
+  diamonds.
+*/
+.pin {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.pin::before,
+.pin::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+}
+
+.pin::after {
+  display: none;
+}
+
+.pin-waiting::before,
+.pin-asked::before {
+  border: 3px solid var(--cold);
+}
+
+.pin-waiting::after {
+  display: block;
+  border: 2px solid var(--cold);
+  animation: ask-for-help 2.4s ease-out infinite;
+}
+
+.pin-asked::before {
+  background: radial-gradient(circle, var(--cold) 0 3px, transparent 3.5px);
+}
+
+.pin-coming::before {
+  border: 3px solid var(--warm);
+}
+
+.pin-helped::before {
+  inset: 10px;
+  background: var(--warm);
+}
+
+.pin-ended::before {
+  inset: 12px;
+  background: var(--fog-dim);
+  opacity: 0.6;
+}
+
+.pin.is-urgent::before {
+  box-shadow:
+    0 0 0 3px var(--night),
+    0 0 0 5px var(--ember);
+}
+
+.pin.is-selected::before {
+  outline: 2px solid var(--fog);
+  outline-offset: 7px;
+}
+
+.pin-volunteer::before,
+.pin-volunteer-busy::before,
+.pin-me::before {
+  inset: 11px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.pin-volunteer::before {
+  background: var(--fog);
+  box-shadow: 0 0 0 2px var(--night);
+}
+
+.pin-volunteer-busy::before {
+  border: 3px solid var(--warm);
+  background: var(--night);
+}
+
+.pin-me::before {
+  inset: 9px;
+  border: 3px solid var(--night);
+  background: var(--fog);
+  box-shadow: 0 0 0 2px var(--fog);
+}
+
+.pin-place::before {
+  inset: 7px;
+  border: 4px solid var(--night);
+  background: var(--warm);
+  box-shadow: 0 0 0 2px var(--warm);
+}
+
+@keyframes ask-for-help {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- The case rail ---------- */
+
+.track {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.track-lead {
+  color: var(--fog-dim);
+}
+
+.track.is-cold h1 {
+  color: var(--cold);
+}
+
+.track.is-warming h1,
+.track.is-warm h1 {
+  color: var(--warm);
+}
+
+/* Four steps on a line that is cold at the top and warm below. */
+.rail {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  margin: 0.5rem 0;
+  list-style: none;
+}
+
+.rail::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: calc(0.75rem - 1px);
+  width: 2px;
+  background: linear-gradient(var(--cold) 10%, var(--warm) 45%);
+  opacity: 0.5;
+}
+
+.rail-step {
+  --here: var(--warm);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem 1fr auto;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.rail-step.is-cold {
+  --here: var(--cold);
+}
+
+.rail-node {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.1rem;
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  background: var(--night);
+}
+
+.rail-step.is-done .rail-node {
+  border-color: var(--here);
+  background: var(--here);
+}
+
+.rail-step.is-now .rail-node {
+  border-color: var(--here);
+  animation: breathe 1.8s ease-in-out infinite alternate;
+}
+
+.rail-title {
+  font-weight: 600;
+}
+
+.rail-step.is-later .rail-title {
+  color: var(--fog-dim);
+  font-weight: 400;
+}
+
+.rail-detail,
+.rail time {
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+@keyframes breathe {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--here) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+/* ---------- Volunteer ---------- */
+
+.shift {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.shift-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.shift-bar strong {
+  display: block;
+}
+
+.shift-bar span {
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+.waiting {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.5rem 0;
+}
+
+.waiting-dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--fog-dim);
+  border-radius: 50%;
+}
+
+.offers {
+  display: grid;
+  gap: 2rem;
+  list-style: none;
+}
+
+/* An offer is marked by a cold bar: someone is waiting. Ember if it is urgent. */
+.offer {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 4px solid var(--cold);
+}
+
+.offer.is-urgent {
+  border-top-color: var(--ember);
+}
+
+.offer h1,
+.case h1 {
+  font-size: var(--step-2);
+}
+
+.offer-distance {
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  list-style: none;
+  font-weight: 600;
+}
+
+.facts .is-urgent {
+  color: var(--ember);
+}
+
+.note {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--line);
+}
+
+.countdown {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+.countdown::before {
+  content: "";
+  grid-area: 1 / 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--night-raised);
+}
+
+.countdown-bar {
+  grid-area: 1 / 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--cold);
+  transition: width 1s linear;
+}
+
+.case {
+  display: grid;
+  gap: 1.1rem;
+}
+
+@media (min-width: 60rem) {
+  .case {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    /* Five rows that hug their content, and a sixth that takes the slack,
+       so the words stay together at the top beside the tall map. */
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: 3rem;
+  }
+
+  .case > * {
+    grid-column: 1;
+  }
+
+  .case > .map {
+    position: sticky;
+    top: 1.25rem;
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    height: min(62vh, 38rem);
+  }
+}
+
+.hand-back {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--fog-dim);
+}
+
+.hand-back[open] {
+  display: grid;
+  gap: 0.9rem;
+  color: var(--fog);
+}
+
+/* ---------- Coordinator board ---------- */
+
+.desk {
+  display: grid;
+  grid-template:
+    "top top top" auto
+    "note note note" auto
+    "list map side" minmax(0, 1fr)
+    / 22rem minmax(0, 1fr) 24rem;
+  height: 100dvh;
+}
+
+.desk-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.4rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.desk-summary {
+  flex: 1;
+  font-weight: 600;
+}
+
+.desk > .notice {
+  grid-area: note;
+}
+
+.desk-list,
+.desk-side {
+  overflow-y: auto;
+  padding: 1.1rem 1.25rem 2rem;
+}
+
+.desk-list {
+  grid-area: list;
+  border-right: 1px solid var(--line);
+}
+
+.desk-side {
+  grid-area: side;
+  border-left: 1px solid var(--line);
+}
+
+.desk-list h2 {
+  margin-bottom: 0.4rem;
+  font-size: var(--step-0);
+}
+
+.desk-list h2:not(:first-child) {
+  margin-top: 2rem;
+}
+
+.desk-map {
+  grid-area: map;
+  position: relative;
+  min-height: 0;
+}
+
+.desk-map .map {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.legend {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 0.75rem;
+  display: grid;
+  padding: 0.3rem 0.9rem 0.3rem 0.3rem;
+  border: 1px solid var(--line);
+  background: rgb(27 39 51 / 0.92);
+  list-style: none;
+  font-size: var(--step--1);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.legend .pin-waiting::after {
+  animation: none; /* a legend should sit still */
+  display: none;
+}
+
+.rows {
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: start;
+  width: 100%;
+  padding: 0.55rem 0.4rem 0.55rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row.is-plain {
+  cursor: default;
+}
+
+.row.is-selected {
+  background: var(--night-raised);
+  box-shadow: inset 3px 0 0 var(--fog);
+}
+
+.row-main {
+  display: grid;
+}
+
+.row-main > span,
+.row time {
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+}
+
+.row-main > .row-facts {
+  color: var(--fog);
+}
+
+.row-main > .row-flag {
+  color: var(--ember);
+  font-weight: 600;
+}
+
+.row time {
+  padding-top: 0.15rem;
+}
+
+.panel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel > h2 {
+  margin-bottom: 1rem;
+}
+
+.panel .link {
+  color: var(--fog-dim);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+/* Label and value, side by side. */
+.pairs {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+}
+
+.pairs dt {
+  color: var(--fog-dim);
+}
+
+/* A sentence on the left and its number on the right. */
+.tally {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.tally dt,
+.tally dd {
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.tally dd {
+  padding-left: 1.5rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.points,
+.history {
+  list-style: none;
+}
+
+.points li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.history li {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.history time {
+  color: var(--fog-dim);
+}
+
+.panel .hand-back {
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 70rem) {
+  .desk {
+    grid-template:
+      "top" auto
+      "note" auto
+      "map" auto
+      "side" auto
+      "list" auto
+      / minmax(0, 1fr);
+    height: auto;
+  }
+
+  .desk-top {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .desk-map .map {
+    height: 24rem;
+  }
+
+  /* The legend moves out from over the map and sits beneath it. */
+  .legend {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+  }
+
+  .desk-list,
+  .desk-side {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ---------- Proof ---------- */
+
+.proof {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.proof-result {
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .proof-result {
+    padding-top: 0.5rem;
+  }
+}
+
+.plain-list {
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 1.2rem;
+}
+
+.verdict {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 1rem;
+  border-top: 4px solid var(--warm);
+}
+
+.verdict h2 {
+  color: var(--warm);
+  font: 400 var(--step-2) / 1.2 var(--font-sign);
+}
+
+.verdict.is-broken {
+  border-top-color: var(--ember);
+}
+
+.verdict.is-broken h2 {
+  color: var(--ember);
+}
+
+.verdict pre {
+  overflow-x: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  background: var(--night-raised);
+  font-size: 0.8rem;
+}
+
+/* ---------- Less motion, for those who ask ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-waiting::after,
+  .rail-step.is-now .rail-node {
+    animation: none;
+  }
+
+  .pin-waiting::after {
+    display: none;
+  }
+
+  .countdown-bar {
+    transition: none;
+  }
+}

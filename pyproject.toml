@@ -1,0 +1,33 @@
+[project]
+name = "alaav"
+version = "0.1.0"
+description = "Cold-night rescue dispatch: report, dispatch, resolve."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend/src", "backend/tests", "backend"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["backend/src", "backend/tests", "backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RET"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "backend/src"
+files = ["backend/src/alaav"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
+
+# Powertools' route and error-handler decorators are not typed.
+[[tool.mypy.overrides]]
+module = ["alaav.api.app", "alaav.handlers.api"]
+disallow_untyped_decorators = false

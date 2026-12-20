@@ -1,0 +1,43 @@
+{
+  "Comment": "One execution per case. Asks the engine what is due (Tick), sleeps for as long as the engine says, and repeats until the case is closed. All decisions are made in the Tick function; this workflow is only a durable timer.",
+  "StartAt": "Tick",
+  "States": {
+    "Tick": {
+      "Type": "Task",
+      "Resource": "${TickFunctionArn}",
+      "Parameters": {
+        "case_id.$": "$.case_id"
+      },
+      "ResultPath": "$.tick",
+      "TimeoutSeconds": 20,
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 6
+        }
+      ],
+      "Next": "IsCaseClosed"
+    },
+    "IsCaseClosed": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.tick.done",
+          "BooleanEquals": true,
+          "Next": "Closed"
+        }
+      ],
+      "Default": "Sleep"
+    },
+    "Sleep": {
+      "Type": "Wait",
+      "SecondsPath": "$.tick.wait_seconds",
+      "Next": "Tick"
+    },
+    "Closed": {
+      "Type": "Succeed"
+    }
+  }
+}
