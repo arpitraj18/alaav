@@ -83,10 +83,48 @@ unknown.
 
 **Lesson:** a safety-relevant flag must not depend on an optional lookup.
 
+## 7. Browsers could not send a report to the deployed API
+
+**Found by:** reporting from a phone against the first AWS deployment. The
+site showed "Can't reach Alaav", while the home page could still read
+`/status`.
+
+A report is a POST with a JSON body, so the browser first sends an OPTIONS
+"preflight". The HTTP API's catch-all route passed that to the Lambda, whose
+router had no OPTIONS route and answered 404. The CORS headers were present,
+but browsers need a 2xx, so they never sent the report. GET `/status` needs no
+preflight, which is why that part worked. No test caught it: the tests call the
+router directly, the way API Gateway does, and no browser takes part.
+
+**Fix:** the router is created with a CORS configuration
+(`api/app.py`), which makes it answer preflights itself, and a test sends a
+preflight and expects a 2xx.
+
+**Lesson:** test the deployed API the way a browser calls it, not only the way
+curl does.
+
+## 8. The hosted site was a 404
+
+**Found by:** opening the Amplify address after the first upload.
+
+`tar -a -cf site.zip -C dist .` stores every path with a leading `./`, so
+Amplify found no `index.html` at the top of the archive.
+
+**Fix:** zip the named entries (`-C dist index.html assets`); `docs/deploy.md`
+now says so.
+
+## First run on AWS
+
+`POST /sandbox/storm` against real DynamoDB in ap-south-1 (20 Dec 2026):
+`passed: true` in 5.3 s. 30 simultaneous reports plus 20 retries made one
+case that counted 32 reports; 40 simultaneous accepts gave one holder, 39
+"already taken", 0 retries asked for, 0 unexpected errors, 0 leftover offers.
+
 ## Not yet exercised
 
-- Real DynamoDB transaction conflicts. The code handles them
-  (`store/table.py`, `_is_conflict`), but only `POST /sandbox/storm` on a
-  deployed stack actually produces them. Record the first real run here.
+- Real DynamoDB transaction conflicts produced by many phones rather than by
+  the contention test. The test ran clean (above), and in that run no caller
+  was asked to retry, so the retry path has still only run against the
+  in-memory stand-in.
 - The Step Functions workflow and the stream trigger have been linted, not
   run. Record the first real case here.

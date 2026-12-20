@@ -103,14 +103,28 @@ npm run build
 ```
 
 This writes the site to `frontend/dist`. It is plain static files, so any
-static host works. With AWS Amplify Hosting:
+static host works. With AWS Amplify Hosting, from the `frontend` folder:
 
-1. In the AWS console open Amplify, create a new app, and choose to deploy
-   without Git.
-2. Drag the `dist` folder onto the upload area. (If it wants a zip, make one
-   with `tar -a -cf site.zip -C dist .` and upload that. Do not use
-   Compress-Archive; older versions write paths that break on Linux hosts.)
-3. Open the `https://...amplifyapp.com` address it gives you.
+```powershell
+# Zip with index.html at the top. "tar ... -C dist ." prefixes every path
+# with "./" and Amplify then serves a 404. Compress-Archive has its own path
+# problems on older PowerShell, so use tar.
+tar -a -cf site.zip -C dist index.html assets
+
+$app = aws amplify create-app --name alaav --region ap-south-1 --query app.appId --output text
+aws amplify create-branch --app-id $app --branch-name main --region ap-south-1
+$dep = aws amplify create-deployment --app-id $app --branch-name main --region ap-south-1 | ConvertFrom-Json
+curl.exe -T site.zip "$($dep.zipUploadUrl)"
+aws amplify start-deployment --app-id $app --branch-name main --job-id $dep.jobId --region ap-south-1
+
+# After a minute:
+"https://main." + (aws amplify get-app --app-id $app --region ap-south-1 --query app.defaultDomain --output text)
+```
+
+To publish a new build later, rebuild the zip and repeat the last three
+commands (`create-deployment`, `curl.exe`, `start-deployment`) with the same
+`$app`. The console's "Deploy without Git" option does the same thing, if
+your console shows it.
 
 The site uses `#/` addresses, so no rewrite rules are needed.
 

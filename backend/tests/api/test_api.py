@@ -269,3 +269,33 @@ def test_the_contention_test_runs_and_then_asks_callers_to_slow_down(call: Call)
 
     status, body = call("POST", "/sandbox/storm")
     assert (status, body["error"]) == (429, "slow_down")
+
+
+def test_a_browser_preflight_is_answered(call: Call) -> None:
+    """Without this a browser refuses to send any report: see docs/what-broke.md."""
+    event = {
+        "version": "2.0",
+        "routeKey": "$default",
+        "rawPath": "/reports",
+        "rawQueryString": "",
+        "headers": {
+            "origin": "https://main.example.amplifyapp.com",
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "content-type",
+        },
+        "requestContext": {
+            "http": {"method": "OPTIONS", "path": "/reports", "sourceIp": "203.0.113.9"},
+            "requestId": "test-request",
+            "stage": "$default",
+        },
+        "body": None,
+        "isBase64Encoded": False,
+    }
+    response = app.resolve(event, _LambdaContext())
+    assert 200 <= response["statusCode"] < 300
+    headers = {k.lower(): v for k, v in (response.get("headers") or {}).items()}
+    multi = {k.lower(): v for k, v in (response.get("multiValueHeaders") or {}).items()}
+    allowed = headers.get("access-control-allow-methods") or ",".join(
+        multi.get("access-control-allow-methods", [])
+    )
+    assert "POST" in allowed

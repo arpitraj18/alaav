@@ -16,7 +16,12 @@ import json
 from typing import Any
 
 from aws_lambda_powertools import Logger
-from aws_lambda_powertools.event_handler import APIGatewayHttpResolver, Response, content_types
+from aws_lambda_powertools.event_handler import (
+    APIGatewayHttpResolver,
+    CORSConfig,
+    Response,
+    content_types,
+)
 
 from alaav import runtime
 from alaav.api import requests, sessions
@@ -30,7 +35,14 @@ from alaav.engine.errors import (
 )
 from alaav.sandbox import storm
 
-app = APIGatewayHttpResolver()
+# Browsers send an OPTIONS "preflight" before any POST or PUT with a JSON body.
+# The HTTP API's catch-all route forwards that to this function, so the
+# resolver must answer it with a 2xx, or the browser never sends the real
+# request. API Gateway replaces these CORS headers with the ones in
+# infra/template.yaml (AllowedOrigin), so that is where the site is restricted.
+app = APIGatewayHttpResolver(
+    cors=CORSConfig(allow_origin="*", allow_headers=["authorization", "content-type"], max_age=600)
+)
 log = Logger(service="alaav")
 
 _MAX_REASON = 200
