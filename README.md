@@ -11,9 +11,9 @@ Built for Winter Hacks (Bharat Builds Tour, WeMakeDevs and AWS Builder Center), 
 
 | | |
 |---|---|
-| Live demo | _add the link after deploying_ |
+| Live demo | [main.d38y8mzdv66n21.amplifyapp.com](https://main.d38y8mzdv66n21.amplifyapp.com) (volunteers named "(sim)" are simulated) |
 | Demo video | _add the link_ |
-| Status | Backend and site complete; run end to end locally. Not yet used in the field. |
+| Status | Deployed on AWS (ap-south-1) and run end to end from a phone. Not yet used in the field. |
 
 ![The home page on a laptop](docs/screenshots/home.png)
 
@@ -89,11 +89,18 @@ an isolated sandbox: 30 people report one spot at the same instant, one
 report is retried 20 times at once, and 40 volunteers accept the same case at
 once. It then reads the table back and reports what it found.
 
-Result on our deployment:
+Result on our deployment (ap-south-1, 20 December 2026, real DynamoDB):
 
 ```
-(run it after deploying and paste the JSON here, with the date)
+passed: true, 5.3 s
+reports: 30 sent at once + 20 retries of one report
+         -> 1 case created, 32 of 32 reports counted, 0 asked to retry
+accepts: 40 volunteers offered the case, 40 accepted at once
+         -> 1 accepted, 39 told it was already taken,
+            1 volunteer holding the case, 0 leftover offers, 0 unexpected errors
 ```
+
+Anyone can run it again from the live site's "Try to break it" page.
 
 ## A simulated night
 
@@ -154,7 +161,7 @@ and `http://localhost:5173/#/report` in another, and send a report.
 **The checks.**
 
 ```bash
-python -m pytest                    # 127 tests, about a minute and a half
+python -m pytest                    # 128 tests, about a minute and a half
 ruff check backend scripts && mypy  # lint and type-check
 cd backend && PYTHONPATH=src:. python -m sim --seed 3   # a simulated night
 cd frontend && npm run build        # type-check and build the site
@@ -223,8 +230,10 @@ Each has a short record of what was chosen, why, and what was given up.
   two cases a few metres apart ([decision 3](docs/decisions/0003-geohash-cells-for-nearby-and-for-merging.md)).
 - **The site has no automated tests.** It is type-checked, and every screen
   was walked through in a real browser against the local backend.
-- **The workflow and stream trigger have been linted, not yet run on AWS**,
-  until the first deployment. Update this line and `docs/what-broke.md` after.
+- **Tested on AWS with simulated volunteers, not real ones.** One case went
+  end to end on the deployment: reported from a phone, its Step Functions
+  execution started by the stream trigger, offered, accepted, resolved, and the
+  execution ended `SUCCEEDED`. The volunteers were `scripts/demo_crew.py`.
 
 ## Credits
 

@@ -27,8 +27,13 @@ them together; do not try to do it in one take.
 3. **Start the simulated volunteers** around your map centre:
 
    ```powershell
-   python scripts/demo_crew.py --api $api --join-code YOUR-CODE --lat 25.61 --lon 85.14 --count 5 --vanish-one
+   python scripts/demo_crew.py --api $api --join-code YOUR-CODE --lat YOUR-LAT --lon YOUR-LON --count 5 --spread-m 500 --speed-mps 15 --vanish-one
    ```
+
+   Use the place you will report from: a report only reaches volunteers
+   within 4 km. `--spread-m 500 --speed-mps 15` keeps them close and quick, so
+   say on camera that they were sped up. They travel in a straight line,
+   since they are simulated; a real volunteer's phone sends where they are.
 
    `--vanish-one` makes the first simulated volunteer (Asha) accept a case and
    then go silent. That is how you show a case being taken back and
@@ -56,7 +61,7 @@ Both are true, and saying them is what makes everything else you show credible.
 | 1:00 to 1:30 | Board: send a second report near Asha (sim). She accepts, then her pings stop. After 45 seconds the case's history shows "Lost contact with Asha (sim). Case reopened", then another volunteer accepting. Click the case to show its history. | Phones die. If a volunteer goes silent, the case is taken back and offered again. Nobody has to notice; the system does. |
 | 1:30 to 1:50 | Volunteer phone: "I've arrived", "Gave a blanket", "Close case". Reporter page turns amber: "They were given a blanket." | And the loop closes. The person who reported finds out what happened. |
 | 1:50 to 2:25 | AWS console. Step Functions: open one execution, show the Tick and Sleep loop. DynamoDB: show the case item and its history items. Then the architecture diagram from docs/architecture.md. | Everything runs on AWS. DynamoDB holds the state, and its conditional transactions are what guarantee one volunteer per case. Each case gets one Step Functions execution as a timer that survives restarts. Three Lambda functions, all defined in one SAM template. |
-| 2:25 to 2:50 | `#/proof` on the live site. Press "Run the test". The result: 51 reports of one spot, 1 case; 40 volunteers accepting at once, 1 gets it. | Dispatch systems break when two things happen at once. So this button makes that happen on purpose, on the live database: 40 volunteers accept the same case in the same instant. Exactly one gets it. You can press it yourself. |
+| 2:25 to 2:50 | `#/proof` on the live site. Press "Run the test". Read the result off the screen: dozens of reports of one spot make 1 case; of 40 volunteers accepting at once, 1 gets it. | Dispatch systems break when two things happen at once. So this button makes that happen on purpose, on the live database: 40 volunteers accept the same case in the same instant. Exactly one gets it. You can press it yourself. |
 | 2:50 to 2:55 | Home screen, with the repo link. | Alaav. Report in fifteen seconds, one volunteer, nobody lost. |
 
 ## If something does not work on camera

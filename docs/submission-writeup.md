@@ -32,22 +32,23 @@ StreetLink both run public reporting with dispatch.
   tick function, sleep as long as it says, repeat until the case closes.
 - **Lambda** runs the HTTP API, the tick, and a stream trigger that starts
   each case's workflow.
-- **API Gateway (HTTP API)** fronts the API. **Amplify Hosting** serves the site
-  (change this if you hosted it elsewhere).
+- **API Gateway (HTTP API)** fronts the API. **Amplify Hosting** serves the site.
 - **AWS SAM** and **Powertools for AWS Lambda** (both open source) define the
   infrastructure and the routing.
 
-**How we know it works.** 127 automated tests, including real threads racing
+**How we know it works.** 128 automated tests, including real threads racing
 to accept the same case. A seeded simulation of a whole night that checks the
 database for consistency throughout. And a contention test anyone can run on
-the live site: `_____/#/proof`. On our deployment it reported: `_____`.
+the live site: https://main.d38y8mzdv66n21.amplifyapp.com/#/proof. On our deployment it passed in 5.3 seconds: 30
+simultaneous reports and 20 retries made one case that counted every report,
+and of 40 volunteers accepting the same case at once, exactly one got it.
 
 **What it is not yet.** It has not been used by a real volunteer group. The
 timers and priority points are reasoned starting values, not field-tested.
 Sign-in is a shared code. Offers are only seen while the volunteer page is
 open. These are listed in the README.
 
-**Links.** Live: `_____`. Code: this repository. Design decisions:
+**Links.** Live: https://main.d38y8mzdv66n21.amplifyapp.com (the volunteers marked "(sim)" are simulated). Code: this repository. Design decisions:
 `docs/decisions/`. Bugs found while building: `docs/what-broke.md`.
 
 **AI tools used.** Claude (Anthropic), as a coding assistant for writing and

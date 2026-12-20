@@ -120,11 +120,18 @@ now says so.
 case that counted 32 reports; 40 simultaneous accepts gave one holder, 39
 "already taken", 0 retries asked for, 0 unexpected errors, 0 leftover offers.
 
+The first real case (20 Dec 2026, reported from a phone at BIT Patna, with
+simulated volunteers): the stream trigger started execution
+`case-a9ca97b34be2` at 15:08:34 IST and it ended `SUCCEEDED` at 15:21:49, when
+the volunteer recorded the outcome. It sat unoffered until 15:17 because the
+simulated volunteers had been started about 4 km away, outside the widest
+round; once they were moved nearby it was offered, accepted and resolved.
+That is the dispatch radius working as designed, and a reminder for demos to
+start the crew where the reports will be.
+
 ## Not yet exercised
 
 - Real DynamoDB transaction conflicts produced by many phones rather than by
   the contention test. The test ran clean (above), and in that run no caller
   was asked to retry, so the retry path has still only run against the
   in-memory stand-in.
-- The Step Functions workflow and the stream trigger have been linted, not
-  run. Record the first real case here.
